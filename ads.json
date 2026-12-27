@@ -17,7 +17,7 @@
         "infrangible": "^1.0"
     },
     "global": {
-        "systemName": "infrangible_m2_catalog_attribute-set-filter",
+        "systemName": "infrangible_m2_catalog_attribute_set_filter",
         "moduleFeatureName": "CatalogAttributeSetFilter"
     }
 }

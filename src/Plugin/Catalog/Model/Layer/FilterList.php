@@ -2,46 +2,52 @@
 
 declare(strict_types=1);
 
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
 namespace Infrangible\CatalogAttributeSetFilter\Plugin\Catalog\Model\Layer;
 
 use Infrangible\CatalogAttributeSetFilter\Model\Layer\Filter\AttributeSet;
-use Infrangible\Core\Helper\Instances;
+use Infrangible\CatalogAttributeSetFilter\Model\Layer\Filter\AttributeSetFactory;
 use Magento\Catalog\Model\Layer;
 use Magento\Catalog\Model\Layer\Filter\AbstractFilter;
+use Magento\Catalog\Model\Layer\FilterList as Subject;
+use WeakMap;
 
 /**
- * @author      Andreas Knollmann
- * @copyright   2014-2024 Softwareentwicklung Andreas Knollmann
- * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ * Adds the filter of the attribute sets to the filters of the layered navigation.
  */
 class FilterList
 {
-    /** @var Instances */
-    protected $instanceHelper;
+    /** @var WeakMap<Layer, AttributeSet> */
+    private WeakMap $filters;
 
-    private $attributeSetFilter;
-
-    public function __construct(Instances $instanceHelper)
+    /**
+     * @param AttributeSetFactory $filterFactory
+     */
+    public function __construct(protected AttributeSetFactory $filterFactory)
     {
-        $this->instanceHelper = $instanceHelper;
+        $this->filters = new WeakMap();
     }
 
     /**
-     * @param array|AbstractFilter[] $result
+     * Adds the filter, always the same one for a layer: Magento applies and shows the filters in separate calls.
      *
-     * @return array|AbstractFilter[]
+     * @param Subject $subject
+     * @param AbstractFilter[] $result
+     * @param Layer $layer
+     *
+     * @return AbstractFilter[]
      * @noinspection PhpUnusedParameterInspection
      */
-    public function afterGetFilters(Layer\FilterList $subject, array $result, Layer $layer): array
+    public function afterGetFilters(Subject $subject, array $result, Layer $layer): array
     {
-        if ($this->attributeSetFilter === null) {
-            $this->attributeSetFilter = $this->instanceHelper->getInstance(
-                AttributeSet::class,
-                ['layer' => $layer]
-            );
-        }
+        $this->filters[ $layer ] ??= $this->filterFactory->create(['layer' => $layer]);
 
-        $result[] = $this->attributeSetFilter;
+        $result[] = $this->filters[ $layer ];
 
         return $result;
     }
